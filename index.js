@@ -5,6 +5,8 @@ const express = require("express");
 const RequestLogger = require("./middlewares/logger.js");
 const errorHandler = require("./middlewares/errorHandler.js");
 const articleRoutes = require("./router/article.route.js");
+const userRoute = require("./router/user.route.js");
+
 const PORT = process.env.PORT;
 const connectDB = require("./database/connectDB.js");
 
@@ -15,7 +17,8 @@ app.use(express.json ());
 app.use(cors("*"));
 app.use(RequestLogger);
 
-app.use(articleRoutes);
+app.use('/api/articles', articleRoutes);
+app.use('/api/user', userRoute);
 
 
 

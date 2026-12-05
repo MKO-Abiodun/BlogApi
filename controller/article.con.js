@@ -15,9 +15,9 @@ const postArticle = async (req, res, next) => {
 
     try{
         const newarticle = new articleModel({
-            title: value.title,
-            content: value.content,
-            author: value.author 
+            title: req.body.title,
+            content: req.body.content,
+            author: req.user.userid 
         });
         await newarticle.save();
 
@@ -37,7 +37,7 @@ const getAllArticles = async (req, res, next) => {
     const skip = (page - 1) * limit;
 
     try{
-        const articles = await articleModel.find()
+        const articles = await articleModel.find().populate("author", "username userid email")
         .sort({ createdAt: -1 })
         .limit(limit)
         .skip(skip);
@@ -106,13 +106,13 @@ const updateArticleById = async (req, res, next) => {
     }
     try{
         const updatedarticle = await articleModel.findByIdAndUpdate( 
-            req.params.id, 
-            {...value},
-             {
-                new: true,
-                 runvalidators: true
-                }
-            );
+            req.params.id);
+            if (!article) {
+                return res.status(404).json({message: "article not found"});
+            }
+            if (article.author.toString() !== req.user.userid.toString()) {
+                return res.status(403).json({message: "you are not authorized to update this article"});
+            }
         if (!updatedarticle) {
             return res.status(404).json({
                 message: "article not found"});
@@ -133,6 +133,11 @@ const deleteArticleById = async (req, res, next) => {
         if (!article) {
             return res.status(404).json({
                 message: "article not found"
+            });
+        }
+        if (article.author.toString() !== req.user.userid.toString()) {
+            return res.status(403).json({
+                message: "you are not authorized to delete this article"
             });
         }
         return res.status(200).json({

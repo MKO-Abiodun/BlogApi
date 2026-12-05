@@ -17,9 +17,9 @@ const articleSchema = new mongoose.Schema({
         minlength: 20
     },
     author: {
-        type: String,
-        default: "Guest",
-        lowercase: true
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
     }
 }, {timestamps: true});
 
